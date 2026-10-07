@@ -33,11 +33,13 @@ LISST_Holo_hd
 
 Replace `YYYYMMDD` with the acquisition date, for example `20260915`.
 
--Turbidity peaks.csv is used for OMERO/Fiji processing "upload stats"
-    -manually enter the values read from the CTD profile
--YYYYMMDD_CTDprofile is downloaded from the "Datalakes" by selecting a sampled time period
-https://www.datalakes-eawag.ch/datadetail/674
+- `Turbidity peaks.csv` is used for OMERO/Fiji processing.
 
+  - Manually enter the values read from the CTD profile.
+
+- `YYYYMMDD_CTDprofile` is downloaded from [Datalakes](https://www.datalakes-eawag.ch/datadetail/674).
+
+  - Select the time period corresponding to the sampling campaign.
 ## 2. Changes to `PlotSizeDistr.m`
 
 The following section was added to create the required output directories automatically:
