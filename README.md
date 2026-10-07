@@ -20,7 +20,7 @@ LISST_Holo_hd
 ├── 01_Raw data
 │   └── YYYYMMDD
 │       ├── ..._CTDprofile
-│       └── ..._Measures
+│       └── ..._measures
 │
 ├── 03_Processed data
 │   ├── Turbidity peaks.csv
@@ -32,6 +32,11 @@ LISST_Holo_hd
 ```
 
 Replace `YYYYMMDD` with the acquisition date, for example `20260915`.
+
+-Turbidity peaks.csv is used for OMERO/Fiji processing "upload stats"
+    -manually enter the values read from the CTD profile
+-YYYYMMDD_CTDprofile is downloaded from the "Datalakes" by selecting a sampled time period
+https://www.datalakes-eawag.ch/datadetail/674
 
 ## 2. Changes to `PlotSizeDistr.m`
 
