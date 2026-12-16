@@ -1,48 +1,56 @@
+# LISST-Holo2 processing and particle analysis
 
-# LISST-Holo Processing Notes 
+This repository contains MATLAB and Python tools for processing LISST-Holo2 holograms and comparing particle measurements from field profiles, water samples and reference beads.
 
-This document summarizes the directory structure and the script changes needed to run the LISST-Holo processing pipeline on Windows.
+## Where to start
 
-The original MATLAB processing pipeline is available at:
+| Task | Files and instructions |
+|---|---|
+| Run the existing LISST-Holo2 workflow on Windows | [Four adapted scripts](./modified%20script/) and the Windows notes below |
+| Plot CTD turbidity and total suspended solids, or compare particle sizes and counts in situ and ex situ | [Field and bottle measurements](./analysis/README.md#field-and-bottle-measurements) |
+| Reconstruct holograms with PyOPIA, compare HoloBatch and PyOPIA detections, or test segmentation thresholds | [Hologram analysis](./analysis/README.md#holograms) |
 
-<https://github.com/ines037/In-situ-imaging-of-suspended-particles-in-a-stratified-lake>
+The [analysis guide](./analysis/README.md) lists the inputs, settings and run order for the seven analysis scripts and notebooks. Use a separate data folder for each acquisition. Raw holograms, measurements and HoloBatch exports are stored separately.
 
-The changes documented below are the sections marked **`by Takenouchi`** in the modified scripts.
+## Related repositories and credits
+
+- [Armelle Bouhali — 00_Programs](https://github.com/ArmelleBhl/00_Programs) provides MATLAB scripts for selecting holograms, preparing CSV files and processing HoloBatch outputs.
+- [Inès Laury — In-situ imaging of suspended particles in a stratified lake](https://github.com/ines037/In-situ-imaging-of-suspended-particles-in-a-stratified-lake) documents the field processing workflow, including particle size distributions, turbidity peaks and particle morphology.
+- The [PyOPIA reconstruction notebook](./analysis/process_holograms_pyopia.ipynb) adapts the workflow of Marc-André Mauron (2026). See the [processing reference and software links](./analysis/README.md#credits).
+
+Moeka Takenouchi adapted these existing scripts and prepared the additional analysis workflow.
+
+## Windows processing notes
+
+The following directory layout and code excerpts apply to the four scripts in [modified script](./modified%20script/). The scripts in [analysis](./analysis/) use their own input folders.
 
 ## 1. Required directory structure
 
-Before running the scripts, prepare the project directory as follows:
+Place the Windows scripts in `00_Programs` under the local project directory.
 
 ```text
 LISST_Holo_hd
 ├── 00_Programs
-│
 ├── 01_Raw data
 │   └── YYYYMMDD
 │       ├── ..._CTDprofile
 │       └── ..._measures
-│
 ├── 03_Processed data
 │   ├── Turbidity peaks.csv
 │   └── YYYYMMDD
 │       ├── Size distributions
 │       └── Reconstructed images
-│
 └── 04_Data analysis
 ```
 
 Replace `YYYYMMDD` with the acquisition date, for example `20260915`.
 
-- `Turbidity peaks.csv` is used for OMERO/Fiji processing.
+- Select the sampling period on [Datalakes](https://www.datalakes-eawag.ch/datadetail/674) and download the corresponding CTD profile.
+- Enter the values read from the CTD profile in `Turbidity peaks.csv` for OMERO/Fiji processing.
 
-  - Manually enter the values read from the CTD profile.
-
-- `YYYYMMDD_CTDprofile` is downloaded from [Datalakes](https://www.datalakes-eawag.ch/datadetail/674).
-
-  - Select the time period corresponding to the sampling campaign.
 ## 2. Changes to `PlotSizeDistr.m`
 
-The following section was added to create the required output directories automatically:
+This block creates the required output directories automatically.
 
 ```matlab
 %% Create required output folders % added by Takenouchi
@@ -81,11 +89,7 @@ end
 
 ### 3.1 Turbidity-peak file location
 
-The turbidity-peak file is read from:
-
-```text
-03_Processed data/Turbidity peaks.csv
-```
+The script reads `03_Processed data/Turbidity peaks.csv`.
 
 ```matlab
 % Changed by Takenouchi
@@ -104,7 +108,7 @@ TPtable = readtable( ...
 
 ### 3.2 Figure-output directory
 
-The following section creates the output directory before exporting the figure:
+The script creates the output directory before exporting the figure.
 
 ```matlab
 % Added by Takenouchi
@@ -128,13 +132,13 @@ exportgraphics( ...
     'Resolution', 300);
 ```
 
-Remove or comment out the old duplicate `exportgraphics` command below this section.
+When adapting an earlier copy, remove or comment out the duplicate `exportgraphics` command below this section.
 
 ## 4. Changes to `Shape_analysis.py`
 
-### 4.1 Windows-independent paths
+### 4.1 Project-relative paths
 
-The original Mac-specific paths were replaced with paths derived from the script location:
+The script derives the project folder from its own location.
 
 ```python
 # Added by Takenouchi
@@ -156,7 +160,7 @@ analysis.mkdir(
 
 ### 4.2 Acquisition date
 
-Update the acquisition date for each new measurement:
+Update the acquisition date for each measurement.
 
 ```python
 # Changed by Takenouchi
@@ -165,7 +169,7 @@ dates = ["20260915"]
 
 ### 4.3 Reading `Turbidity peaks.csv`
 
-The original Excel input was replaced by a semicolon-separated CSV file:
+The input is a semicolon-separated CSV file.
 
 ```python
 # Added by Takenouchi
@@ -188,7 +192,7 @@ tp_table["AcquisitionDate"] = (
 
 ### 5.1 Input directories and acquisition date
 
-The original Mac-specific paths were replaced with project-relative paths:
+The paths below use the acquisition date to locate the HoloBatch exports.
 
 ```python
 # Added by Takenouchi
@@ -233,7 +237,7 @@ plt.savefig(
 
 ## 6. For each new acquisition
 
-1. Create the raw-data folder with both the `..._CTDprofile` and `..._Measures` directories.
+1. Create the raw-data folder with the CTD profile and hologram measurement directories.
 2. Create the corresponding date folder under `03_Processed data`.
 3. Add or update the acquisition entry in `Turbidity peaks.csv`.
 4. Change `dates` in `Shape_analysis.py`.
@@ -241,4 +245,4 @@ plt.savefig(
 
 ## Author
 
-Moeka Takenouchi, 7. October 2026
+Moeka Takenouchi · EPFL, 7 October 2026
